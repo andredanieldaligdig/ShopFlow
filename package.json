@@ -1,0 +1,10 @@
+﻿{
+"name": "shopflow",
+"private": true,
+"workspaces": ["apps/*"],
+"scripts": {
+"db:up": "docker compose up -d",
+"db:down": "docker compose down",
+"dev:api": "npm run start:dev --workspace apps/api"
+}
+}

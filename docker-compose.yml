@@ -1,0 +1,39 @@
+# Local development databases. Credentials are for local use only.
+services:
+  db:
+    image: postgres:16
+    container_name: shopflow-db
+    environment:
+      POSTGRES_USER: shopflow
+      POSTGRES_PASSWORD: shopflow
+      POSTGRES_DB: shopflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - shopflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopflow -d shopflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-test:
+    image: postgres:16
+    container_name: shopflow-db-test
+    environment:
+      POSTGRES_USER: shopflow
+      POSTGRES_PASSWORD: shopflow
+      POSTGRES_DB: shopflow_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - shopflow_pgdata_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopflow -d shopflow_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  shopflow_pgdata:
+  shopflow_pgdata_test:
