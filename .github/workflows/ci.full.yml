@@ -1,0 +1,62 @@
+# Use this after project setup, when apps/api and apps/web exist
+# and their package.json scripts are in place. Rename it to ci.yml.
+# Script names below (lint, build, test, test:e2e) are assumptions:
+# match them to what you define in each package.json.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: API (lint, build, tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shopflow
+          POSTGRES_PASSWORD: shopflow
+          POSTGRES_DB: shopflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shopflow:shopflow@localhost:5432/shopflow_test
+      JWT_SECRET: ci-only-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+        working-directory: apps/api
+      - run: npx prisma migrate deploy
+        working-directory: apps/api
+      - run: npm run lint --workspace apps/api
+      - run: npm run build --workspace apps/api
+      - run: npm run test --workspace apps/api
+      - run: npm run test:e2e --workspace apps/api
+
+  web:
+    name: Web (lint, build, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint --workspace apps/web
+      - run: npm run build --workspace apps/web
+      - run: npm run test --workspace apps/web
